@@ -1,0 +1,16 @@
+[project]
+name = "ai-tutor"
+version = "0.1.0"
+description = "AI 自适应学伴 - 基于苏格拉底教学法的 Python 编程学习助手"
+requires-python = ">=3.10"
+dependencies = [
+    "langchain>=0.3.0",
+    "langchain-openai>=0.2.0",
+    "langchain-community>=0.3.0",
+    "gradio>=5.0.0",
+    "chromadb>=0.5.0",
+    "python-dotenv>=1.0.0",
+    "pypdf>=4.0.0",
+    "networkx>=3.2",
+    "numpy>=1.24.0",
+]
