@@ -1,4 +1,4 @@
-﻿"""Gradio Web UI"""
+"""Gradio Web UI"""
 import gradio as gr
 from src.agent.teaching_agent import TeachingAgent
 
@@ -20,6 +20,12 @@ def create_ui():
         response = agent.chat(message)
         return response
 
+    css = """
+    footer { display: none !important; }
+    #settings-btn, .settings-btn { display: none !important; }
+    .gradio-container { max-width: 960px !important; margin: auto; }
+    """
+
     with gr.Blocks(
         title="AI 自适应学伴",
     ) as demo:
@@ -29,7 +35,7 @@ def create_ui():
 ---
 """)
 
-        gr.ChatInterface(
+        chatbot = gr.ChatInterface(
             fn=respond,
             title="教学对话",
             description="输入你的 Python 学习问题，我会引导你一步步理解。",
@@ -42,13 +48,12 @@ def create_ui():
         )
 
         with gr.Row():
-            reset_btn = gr.Button("重新开始", variant="secondary", size="sm")
+            clear_btn = gr.ClearButton([chatbot], value="重新开始", variant="secondary", size="sm")
             tip = gr.Markdown("*提示：尝试输入一个 Python 学习问题开始对话*")
 
         def reset_conversation():
             agent.reset_conversation()
-            return None
 
-        reset_btn.click(fn=reset_conversation, outputs=None, queue=False)
+        clear_btn.click(fn=reset_conversation, inputs=None, outputs=None, queue=False)
 
-    return demo
+    return demo, css

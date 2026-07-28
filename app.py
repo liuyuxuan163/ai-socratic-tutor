@@ -36,7 +36,7 @@ def main():
     print("\n[2/2] 启动 Web 界面...")
     from src.ui.gradio_app import create_ui
 
-    demo = create_ui()
+    demo, css = create_ui()
     print("[2/2] Web 界面就绪\n")
     print("=" * 50)
     print("  访问地址: http://localhost:7860")
@@ -46,6 +46,7 @@ def main():
         server_name="0.0.0.0",
         server_port=7860,
         share=False,
+        css=css,
     )
 
 
