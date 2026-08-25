@@ -14,6 +14,7 @@ build/
 
 # Data
 data/db/*.db
+data/rag_store/
 
 # IDE
 .vscode/

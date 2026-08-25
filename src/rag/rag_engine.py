@@ -10,7 +10,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from src.rag.document_loader import DocumentLoader
 
 
-_EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+_EMBEDDING_MODEL = "BAAI/bge-small-zh-v1.5"
 
 
 class RAGEngine:
@@ -20,7 +20,10 @@ class RAGEngine:
         self.persist_dir = persist_dir
         self.vector_store = None
         self._initialized = False
-        self._embedding = HuggingFaceEmbeddings(model_name=_EMBEDDING_MODEL)
+        self._embedding = HuggingFaceEmbeddings(
+            model_name=_EMBEDDING_MODEL,
+            model_kwargs={"local_files_only": True},
+        )
 
     def _ensure_vector_store(self):
         if self._initialized:
@@ -70,5 +73,3 @@ class RAGEngine:
             return {"status": "ready", "documents": count}
         except Exception:
             return {"status": "error"}
-from src.rag.document_loader import DocumentLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
