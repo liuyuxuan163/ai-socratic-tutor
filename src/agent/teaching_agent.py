@@ -1,16 +1,14 @@
 """教学 Agent 核心模块"""
 import re
 from langchain_openai import ChatOpenAI
-from langchain_classic.memory import ConversationBufferMemory
-from langchain_classic.chains import LLMChain
-from langchain_classic.prompts import PromptTemplate
-
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from config import Config
 from src.agent.prompts import SYSTEM_PROMPT
+from src.agent.constraints import BehaviorConstraint
 
 
 class TeachingAgent:
-    """基于 LangChain + DeepSeek 的教学 Agent"""
+    """基于 LangChain + DeepSeek 的教学 Agent（现代 API）"""
 
     def __init__(self):
         self.llm = ChatOpenAI(
@@ -21,32 +19,24 @@ class TeachingAgent:
             max_tokens=Config.MAX_TOKENS,
             timeout=60,
         )
-        self.memory = ConversationBufferMemory(
-            memory_key="chat_history",
-            return_messages=False,
-        )
+        self.messages = [
+            SystemMessage(content=SYSTEM_PROMPT),
+        ]
         self.tools = []
-        self.chain = self._init_chain()
-
-    def _init_chain(self):
-        prompt = PromptTemplate(
-            template="{chat_history}\nHuman: {input}\nAssistant: ",
-            input_variables=["chat_history", "input"],
-        )
-        return LLMChain(
-            llm=self.llm,
-            prompt=prompt,
-            memory=self.memory,
-            verbose=False,
-        )
+        self.constraint = BehaviorConstraint()
 
     def chat(self, message: str) -> str:
-        response = self.chain.run(
-            input=SYSTEM_PROMPT + "\n\n" + message,
-        )
-        # 过滤可能导致 GBK 编码错误的 emoji 和特殊字符
-        response = self._sanitize_output(response)
-        return response.strip()
+        self.messages.append(HumanMessage(content=message))
+        response = self.llm.invoke(self.messages)
+        content = self._sanitize_output(response.content)
+
+        # before_reply 约束层检查
+        check_result = self.constraint.check(content)
+        if not check_result['pass']:
+            content = self.constraint.remediate(content, check_result)
+
+        self.messages.append(AIMessage(content=content))
+        return content.strip()
 
     @staticmethod
     def _sanitize_output(text: str) -> str:
@@ -60,9 +50,12 @@ class TeachingAgent:
         }
         for char, replacement in replacements.items():
             text = text.replace(char, replacement)
-        # 移除剩余的其他 BMP 范围外的字符（如 emoji）
         text = re.sub(r'[^\u0000-\uFFFF]', '', text)
         return text
 
     def reset_conversation(self):
-        self.memory.clear()
+        self.messages = [
+            SystemMessage(content=SYSTEM_PROMPT),
+        ]
+
+
